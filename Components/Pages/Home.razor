@@ -1,0 +1,208 @@
+﻿@page "/"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@implements IAsyncDisposable
+@inject IDbContextFactory<AppDbContext> DbFactory
+@inject NavigationManager NavManager
+@inject IJSRuntime JS
+
+<PageTitle>Users</PageTitle>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">User Management</h1>
+        <a href="/new" class="btn btn-primary shadow-sm">
+            <i class="bi bi-plus-lg"></i> Add New User
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Filters</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Username</label>
+                        <input type="search" class="form-control" @bind="usernameFilter" @bind:event="oninput" placeholder="Search by username..." />
+                    </div>
+
+                    <hr />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Roles (AND)</label>
+                        <div class="d-flex flex-column gap-2">
+                            @foreach (var role in Enum.GetValues<RoleEnum>())
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" 
+                                           checked="@selectedRoles.Contains(role)"
+                                           @onchange="@(e => ToggleRole(role, e.Value))" 
+                                           id="role-@role">
+                                    <label class="form-check-label" for="role-@role">
+                                        @role
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <hr />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Zones (AND)</label>
+                        <div class="d-flex flex-column gap-2">
+                            @foreach (var zone in Enum.GetValues<ZoneEnum>())
+                            {
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" 
+                                           checked="@selectedZones.Contains(zone)"
+                                           @onchange="@(e => ToggleZone(zone, e.Value))" 
+                                           id="zone-@zone">
+                                    <label class="form-check-label" for="zone-@zone">
+                                        @zone
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">User List</h6>
+                </div>
+                <div class="card-body">
+                    <div class="grid" tabindex="-1">
+                        <QuickGrid Items="@FilteredUsers" Pagination="@pagination" Class="table table-bordered table-striped table-hover">
+                            <PropertyColumn Property="@(u => u.Username)" Sortable="true" />
+                            <PropertyColumn Property="@(u => u.DisplayName)" Sortable="true" />
+                            <TemplateColumn Title="Roles">
+                                @foreach (var role in context.Roles)
+                                {
+                                    <span class="badge bg-secondary me-1">@role.Role</span>
+                                }
+                            </TemplateColumn>
+                            <TemplateColumn Title="Zones">
+                                @foreach (var zone in context.Zones)
+                                {
+                                    <span class="badge bg-info text-dark me-1">@zone.Zone</span>
+                                }
+                            </TemplateColumn>
+                            <TemplateColumn Title="Actions" Class="text-center">
+                                <div class="btn-group" role="group">
+                                    <a href="/@context.Username" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="@(() => DeleteUser(context))">Delete</button>
+                                </div>
+                            </TemplateColumn>
+                        </QuickGrid>
+                    </div>
+                    <Paginator State="@pagination" />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private AppDbContext context = default!;
+    private PaginationState pagination = new PaginationState { ItemsPerPage = 10 };
+    private string usernameFilter = string.Empty;
+    private HashSet<RoleEnum> selectedRoles = new();
+    private HashSet<ZoneEnum> selectedZones = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        context = await DbFactory.CreateDbContextAsync();
+    }
+
+    private IQueryable<User> FilteredUsers
+    {
+        get
+        {
+            var query = context.Users.Include(u => u.Roles).Include(u => u.Zones).AsNoTracking();
+
+            if (!string.IsNullOrEmpty(usernameFilter))
+            {
+                query = query.Where(u => u.Username.Contains(usernameFilter));
+            }
+
+            foreach (var role in selectedRoles)
+            {
+                // Filter where ANY of the user's roles matches the selected role
+                query = query.Where(u => u.Roles.Any(r => r.Role == role));
+            }
+
+            foreach (var zone in selectedZones)
+            {
+                query = query.Where(u => u.Zones.Any(z => z.Zone == zone));
+            }
+
+            return query;
+        }
+    }
+
+    private void ToggleRole(RoleEnum role, object? value)
+    {
+        if (value is bool checkedValue)
+        {
+            if (checkedValue) selectedRoles.Add(role);
+            else selectedRoles.Remove(role);
+        }
+    }
+
+    private void ToggleZone(ZoneEnum zone, object? value)
+    {
+        if (value is bool checkedValue)
+        {
+            if (checkedValue) selectedZones.Add(zone);
+            else selectedZones.Remove(zone);
+        }
+    }
+
+    private async Task DeleteUser(User user)
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", $"Are you sure you want to delete user {user.Username}?"))
+        {
+            return;
+        }
+
+        // We use a separate context for deletion to ensure fresh state and handling
+        using var deleteContext = await DbFactory.CreateDbContextAsync();
+        var userToDelete = await deleteContext.Users.FindAsync(user.Id);
+        if (userToDelete != null)
+        {
+            deleteContext.Users.Remove(userToDelete);
+            try 
+            {
+                await deleteContext.SaveChangesAsync();
+                // Refresh the grid context to reflect changes? 
+                // QuickGrid with IQueryable might not auto-refresh if the underlying data changes in another context
+                // But since we return a query, triggering a re-render should re-execute the query.
+                // However, 'context' is still alive and might have stale data if we were tracking.
+                // But we used AsNoTracking(), so it should be fine.
+                StateHasChanged();
+            }
+            catch (Exception ex)
+            {
+                await JS.InvokeVoidAsync("alert", $"Error deleting user: {ex.Message}");
+            }
+        }
+        else
+        {
+             await JS.InvokeVoidAsync("alert", "User not found or already deleted.");
+             StateHasChanged();
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (context != null)
+        {
+            await context.DisposeAsync();
+        }
+    }
+}

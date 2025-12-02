@@ -1,0 +1,14 @@
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+  BlazorTest.Client -> C:\Users\josea\Downloads\BlazorTest\BlazorTest.Client\bin\Debug\net8.0\BlazorTest.Client.dll
+  BlazorTest.Client (Blazor output) -> C:\Users\josea\Downloads\BlazorTest\BlazorTest.Client\bin\Debug\net8.0\wwwroot
+C:\Users\josea\Downloads\BlazorTest\BlazorTest\Services\UserService.cs(15,41): warning CS1998: El método asincrónico carece de operadores "await" y se ejecutará de forma sincrónica. Puede usar el operador 'await' para esperar llamadas API que no sean de bloqueo o 'await Task.Run(...)' para hacer tareas enlazadas a la CPU en un subproceso en segundo plano. [C:\Users\josea\Downloads\BlazorTest\BlazorTest\BlazorTest.csproj]
+  BlazorTest -> C:\Users\josea\Downloads\BlazorTest\BlazorTest\bin\Debug\net8.0\BlazorTest.dll
+
+Compilación correcta.
+
+C:\Users\josea\Downloads\BlazorTest\BlazorTest\Services\UserService.cs(15,41): warning CS1998: El método asincrónico carece de operadores "await" y se ejecutará de forma sincrónica. Puede usar el operador 'await' para esperar llamadas API que no sean de bloqueo o 'await Task.Run(...)' para hacer tareas enlazadas a la CPU en un subproceso en segundo plano. [C:\Users\josea\Downloads\BlazorTest\BlazorTest\BlazorTest.csproj]
+    1 Advertencia(s)
+    0 Errores
+
+Tiempo transcurrido 00:00:03.84

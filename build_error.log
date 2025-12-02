@@ -1,0 +1,13 @@
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos están actualizados para la restauración.
+C:\Users\josea\Downloads\BlazorTest\BlazorTest\Services\UserService.cs(15,41): warning CS1998: El método asincrónico carece de operadores "await" y se ejecutará de forma sincrónica. Puede usar el operador 'await' para esperar llamadas API que no sean de bloqueo o 'await Task.Run(...)' para hacer tareas enlazadas a la CPU en un subproceso en segundo plano. [C:\Users\josea\Downloads\BlazorTest\BlazorTest\BlazorTest.csproj]
+C:\Users\josea\Downloads\BlazorTest\BlazorTest\Components\Routes.razor(1,85): error CS0246: El nombre del tipo o del espacio de nombres 'Client' no se encontró (¿falta una directiva using o una referencia de ensamblado?) [C:\Users\josea\Downloads\BlazorTest\BlazorTest\BlazorTest.csproj]
+
+ERROR al compilar.
+
+C:\Users\josea\Downloads\BlazorTest\BlazorTest\Services\UserService.cs(15,41): warning CS1998: El método asincrónico carece de operadores "await" y se ejecutará de forma sincrónica. Puede usar el operador 'await' para esperar llamadas API que no sean de bloqueo o 'await Task.Run(...)' para hacer tareas enlazadas a la CPU en un subproceso en segundo plano. [C:\Users\josea\Downloads\BlazorTest\BlazorTest\BlazorTest.csproj]
+C:\Users\josea\Downloads\BlazorTest\BlazorTest\Components\Routes.razor(1,85): error CS0246: El nombre del tipo o del espacio de nombres 'Client' no se encontró (¿falta una directiva using o una referencia de ensamblado?) [C:\Users\josea\Downloads\BlazorTest\BlazorTest\BlazorTest.csproj]
+    1 Advertencia(s)
+    1 Errores
+
+Tiempo transcurrido 00:00:02.59

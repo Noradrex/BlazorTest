@@ -1,0 +1,137 @@
+@page "/new"
+@inject UserService UserService
+@inject NavigationManager NavManager
+
+<PageTitle>Create New User</PageTitle>
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Create New User</h1>
+    </div>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger shadow-sm">@errorMessage</div>
+    }
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">User Details</h6>
+        </div>
+        <div class="card-body">
+            <EditForm Model="@user" OnValidSubmit="HandleValidSubmit">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="text-danger mb-3" />
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Username (email)</label>
+                            <InputText class="form-control" @bind-Value="user.Username" placeholder="user@domain.com" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Display Name</label>
+                            <InputText class="form-control" @bind-Value="user.DisplayName" placeholder="John Doe" />
+                        </div>
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Roles</label>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    @foreach (var role in Enum.GetValues<RoleEnum>())
+                                    {
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" 
+                                                   checked="@selectedRoles.Contains(role)"
+                                                   @onchange="@(e => ToggleRole(role, e.Value))" 
+                                                   id="role-@role">
+                                            <label class="form-check-label" for="role-@role">
+                                                @role
+                                            </label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Zones</label>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    @foreach (var zone in Enum.GetValues<ZoneEnum>())
+                                    {
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" 
+                                                   checked="@selectedZones.Contains(zone)"
+                                                   @onchange="@(e => ToggleZone(zone, e.Value))" 
+                                                   id="zone-@zone">
+                                            <label class="form-check-label" for="zone-@zone">
+                                                @zone
+                                            </label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+                    <a href="/" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Create User</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    private User user = new();
+    private string errorMessage = string.Empty;
+    private HashSet<RoleEnum> selectedRoles = new();
+    private HashSet<ZoneEnum> selectedZones = new();
+
+    private void ToggleRole(RoleEnum role, object? value)
+    {
+        if (value is bool checkedValue)
+        {
+            if (checkedValue) selectedRoles.Add(role);
+            else selectedRoles.Remove(role);
+        }
+    }
+
+    private void ToggleZone(ZoneEnum zone, object? value)
+    {
+        if (value is bool checkedValue)
+        {
+            if (checkedValue) selectedZones.Add(zone);
+            else selectedZones.Remove(zone);
+        }
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        // Map selected roles/zones to User entities
+        user.Roles = selectedRoles.Select(r => new UserRole { Role = r }).ToList();
+        user.Zones = selectedZones.Select(z => new UserZone { Zone = z }).ToList();
+
+        try
+        {
+            await UserService.CreateUserAsync(user);
+            NavManager.NavigateTo("/");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+}
